@@ -1,0 +1,14 @@
+requests
+dnspython
+tldextract
+ipwhois
+python-whois
+pandas
+scikit-learn
+networkx
+pyvis
+jellyfish
+SQLAlchemy
+alembic
+shodan
+cryptography

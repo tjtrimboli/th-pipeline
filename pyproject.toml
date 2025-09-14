@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "threat-hunting-pipeline"
+version = "0.0.1"
+description = "Threat hunting pipeline (local editable install)"
+readme = "README.md"
+requires-python = ">=3.8"
+authors = [
+  { name = "You" }
+]
+dependencies = []
+
+# setuptools package discovery — tell it to include the `pipeline` package
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["pipeline", "pipeline.*"]
