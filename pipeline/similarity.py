@@ -2,7 +2,7 @@
 import math
 import jellyfish
 from sklearn.feature_extraction.text import TfidfVectorizer
-from .enrichment import is_ip
+from .core_enrichment import is_ip
 
 def registrant_similarity(a, b):
     if not a or not b:

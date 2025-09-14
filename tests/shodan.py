@@ -1,6 +1,6 @@
 # diagnose_shodan.py
 import os, json, sqlite3, time
-from pipeline.enrichment import query_shodan_ip  # update path if your package name differs
+from pipeline.core_enrichment import query_shodan_ip  # update path if your package name differs
 
 TEST_IP = os.environ.get('TEST_SHODAN_IP') or '8.8.8.8'
 

@@ -1,64 +1,122 @@
-Core features:
+# Threat Hunting Pipeline
+
+A modular, Python-based pipeline for performing repeatable threat hunting. Analysts can enrich IPs and domains, identify related infrastructure, compute similarity scores, and produce pivot-friendly outputs. The project supports optional third-party modules (e.g., Shodan) while keeping a strong default enrichment layer using public data sources.
+
+---
+
+## Features
+
+- **Default enrichment**: free, public data sources (IP geolocation, RDAP, reverse DNS, crt.sh).
+- **Optional enrichment modules**: plug-in integrations (e.g., Shodan, Censys, VirusTotal). Enable via `.env` or CLI.
+- **Caching**: SQLite-backed per-source cache with TTL controls.
+- **Similarity analysis**: detects related infrastructure using WHOIS, ASN, cert fingerprints, hostnames.
+- **Pivoting**: HTML/graph outputs include details to help analysts expand infrastructure investigations.
+- **Extensible**: drop new modules into `pipeline/modules/` following a simple interface.
+
+---
+
+## Installation
+
+### 1. Clone and create a venv
 ```bash
-# If installed editable or package name is resolvable
-python -m pipeline.db
-
-
-# Or without installing: run the module directly from the project root
-python -m pipeline.db
+git clone https://github.com/your-org/threat-hunting-pipeline.git
+cd threat-hunting-pipeline
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
+### 2. Install dependencies
+```bash
+pip install --upgrade pip setuptools wheel
+pip install -e .
+```
 
-4. Prepare a `targets.txt` (one domain or IP per line) in the `targets/` directory or project root.
+This installs the `hunt` CLI command into your virtualenv.
 
+### 3. Verify installation
+```bash
+which hunt
+hunt --help
+```
 
-5. Run the hunter:
-
-
+If you prefer not to install editable, you can always run directly:
 ```bash
 python -m pipeline.main --targets targets/targets.txt --outdir outputs
 ```
 
+---
 
-Outputs will be placed in `outputs/` (results.json, results.csv, report.html).
+## Configuration
 
+### Using a `.env` file for API keys
+
+This project supports `.env` files and loads them from common locations (`.`, project root, alongside `config.py`).
+
+1. Copy `.env.example` to `.env`.
+2. Fill in API keys/secrets (e.g., `SHODAN_API_KEY`).
+3. Install python-dotenv:
+   ```bash
+   pip install python-dotenv
+   ```
+4. Run the pipeline. Keys are loaded automatically by `pipeline.config`.
+
+Example `.env`:
+```
+SHODAN_API_KEY=your_key_here
+THREAT_HUNTER_ENABLE_MODULES=shodan
+THREAT_HUNTER_ALLOW_ACTIVE=true
+LOG_LEVEL=DEBUG
+```
+
+---
+
+## Usage
+
+### Prepare a targets file
+One domain or IP per line, e.g. `targets/targets.txt`:
+```
+8.8.8.8
+evil-domain.com
+```
+
+### Run the pipeline
+```bash
+hunt -t targets/targets.txt -o outputs
+```
+
+Optional arguments:
+```bash
+hunt --help
+hunt -t targets.txt -o outputs --enable-modules shodan --cache-ttl-days 14 --allow-active
+```
+
+### Outputs
+- `outputs/results.json` – full metadata per entity
+- `outputs/results.csv` – similarity scores (pairs)
+- `outputs/report.html` – interactive report/graph with pivot links
+
+---
 
 ## Notes
-- The cache uses SQLite for portability. For scale, swap `DB_PATH` in `pipeline/config.py` to a Postgres URI and update `create_engine(...)` in `pipeline/db.py`.
-- The cache is per-source (e.g., `ipapi`, `rdap`, `crtsh`) and TTL-controlled. Use `--cache-ttl-days` in the CLI to override.
-- The code uses public endpoints (crt.sh, ip-api). Respect rate limits; enable stronger caching or add a job queue (RQ/Celery) for large lists.
-- If you prefer not to install editable, you can always run the package directly from the project root (Python will find the local package on `sys.path`).
+- **Caching**: Uses SQLite by default (`threat_hunter.db`). Override with `THREAT_HUNTER_DB` env var.
+- **Extensibility**: add new modules in `pipeline/modules/`. Each module can define `enrich_ip`/`enrich_domain`.
+- **Performance**: respect third-party rate limits. For heavy jobs, enable stronger caching or queue processing.
 
+---
 
 ## Troubleshooting
-- If `pip install -e .` fails with a `pyproject.toml` validation error, make sure your `pyproject.toml` does **not** include a `packages` field under `[project]`. Instead use:
+- If `hunt` is not found, ensure your venv is active and `.venv/bin` is on your PATH.
+- If `pip install -e .` fails, upgrade setuptools and wheel:
+  ```bash
+  pip install --upgrade setuptools wheel
+  pip install -e .
+  ```
+- To bypass install issues, run directly: `python -m pipeline.main --targets targets.txt`.
 
+---
 
-```toml
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["pipeline", "pipeline.*"]
-```
-
-
-- If you still see install errors, upgrade setuptools and wheel, then retry:
-
-
-```bash
-pip install --upgrade setuptools wheel
-pip install -e .
-```
-
-
-- As an immediate alternative, run modules directly, for example:
-
-
-```bash
-python -m pipeline.db
-python -m pipeline.main --targets targets/targets.txt
-```
-
-
-## Next steps
-- For production, add Postgres/Redis, a job queue (RQ/Celery), and integration with paid enrichment sources (Censys, VirusTotal, SecurityTrails).
-- If you'd like, I can generate a ready-to-copy `pyproject.toml` that includes a console entry point and dev-dependencies.
+## Roadmap / Next Steps
+- Add support for additional enrichments: SecurityTrails, VirusTotal, GreyNoise.
+- Swap SQLite for Postgres for larger-scale analysis.
+- Integrate a job queue (Celery/RQ) for async/bulk enrichment.
+- Expand similarity metrics with ML-based clustering.

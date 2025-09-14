@@ -11,9 +11,14 @@ requires-python = ">=3.8"
 authors = [
   { name = "You" }
 ]
-dependencies = []
 
-# setuptools package discovery — tell it to include the `pipeline` package
+[project.scripts]
+hunt = "pipeline.main:main_cli"
+
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["pipeline", "pipeline.*"]
+
+# Optional: add runtime dependencies here, or continue to use requirements.txt
+# dependencies = ["requests", "dnspython", "ipwhois", ...]
+
