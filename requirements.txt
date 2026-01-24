@@ -1,6 +1,5 @@
 requests
 dnspython
-tldextract
 ipwhois
 python-whois
 pandas
@@ -8,8 +7,6 @@ scikit-learn
 networkx
 pyvis
 jellyfish
-SQLAlchemy
-alembic
 shodan
 cryptography
-python-dotenv>=0.21.0
+python-dotenv

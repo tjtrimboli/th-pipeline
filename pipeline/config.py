@@ -1,6 +1,6 @@
-# pipeline/config.py
 from pathlib import Path
 import os
+
 
 # Enhanced dotenv loading with multiple fallback locations
 def load_environment():
@@ -14,15 +14,18 @@ def load_environment():
         from dotenv import load_dotenv
     except ImportError:
         # Not fatal: inform user to install python-dotenv for .env support
-        print("WARNING: python-dotenv not installed. Install with: pip install python-dotenv")
+        print(
+            "WARNING: python-dotenv not installed. Install with: pip install python-dotenv"
+        )
         return False
 
     # Candidate .env locations (in order of preference)
     env_locations = [
-        Path(".env"),                          # Current working directory (invocation dir)
-        Path.cwd() / ".env",                   # CWD fallback
-        Path(__file__).parent / ".env",        # Same directory as this config.py
-        Path(__file__).parent.parent / ".env", # Project root (if config.py is in a package dir)
+        Path(".env"),  # Current working directory (invocation dir)
+        Path.cwd() / ".env",  # CWD fallback
+        Path(__file__).parent / ".env",  # Same directory as this config.py
+        Path(__file__).parent.parent
+        / ".env",  # Project root (if config.py is in a package dir)
     ]
 
     loaded = False
@@ -44,6 +47,7 @@ def load_environment():
 
     return loaded
 
+
 # Load environment variables first (so subsequent os.getenv picks up .env values)
 env_loaded = load_environment()
 
@@ -51,7 +55,9 @@ env_loaded = load_environment()
 
 # Base / DB
 BASE_DIR = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
-DB_PATH = os.environ.get("THREAT_HUNTER_DB") or os.path.join(BASE_DIR, "threat_hunter.db")
+DB_PATH = os.environ.get("THREAT_HUNTER_DB") or os.path.join(
+    BASE_DIR, "threat_hunter.db"
+)
 
 # External endpoints / timeouts
 CRT_SH_URL = os.environ.get("CRT_SH_URL", "https://crt.sh/")
@@ -65,15 +71,32 @@ CENSYS_API_ID = os.environ.get("CENSYS_API_ID")
 CENSYS_API_SECRET = os.environ.get("CENSYS_API_SECRET")
 VIRUSTOTAL_API_KEY = os.environ.get("VIRUSTOTAL_API_KEY")
 SECURITYTRAILS_KEY = os.environ.get("SECURITYTRAILS_KEY")
+URLSCAN_API_KEY = os.environ.get("URLSCAN_API_KEY")
 
 # Module control: comma-separated list or use CLI flags
-DEFAULT_ENABLED_MODULES = os.environ.get("THREAT_HUNTER_ENABLE_MODULES", "")  # e.g. "shodan,censys"
+DEFAULT_ENABLED_MODULES = os.environ.get(
+    "THREAT_HUNTER_ENABLE_MODULES", ""
+)  # e.g. "shodan,censys"
 
 # Active-probe guard: modules that actively probe (TLS harvest, port scan) should only run if allowed
-ALLOW_ACTIVE_PROBES = os.environ.get("THREAT_HUNTER_ALLOW_ACTIVE", "").lower() in ("1", "true", "yes")
+ALLOW_ACTIVE_PROBES = os.environ.get("THREAT_HUNTER_ALLOW_ACTIVE", "").lower() in (
+    "1",
+    "true",
+    "yes",
+)
 
 # Module discover path (package where optional modules live)
 MODULES_PACKAGE = os.environ.get("THREAT_HUNTER_MODULES_PACKAGE", "pipeline.modules")
+
+# Pivot engine settings
+PIVOT_MAX_DEPTH = int(os.environ.get("PIVOT_MAX_DEPTH", "2"))
+PIVOT_STRATEGIES = os.environ.get(
+    "PIVOT_STRATEGIES", "cert,resolution,registrant"
+)  # Comma-separated list
+PIVOT_MAX_PER_STRATEGY = int(os.environ.get("PIVOT_MAX_PER_STRATEGY", "10"))
+
+# Confidence and filtering
+MIN_CONFIDENCE_THRESHOLD = int(os.environ.get("MIN_CONFIDENCE_THRESHOLD", "20"))
 
 # Optional logging config default (used elsewhere if you wire logging)
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
